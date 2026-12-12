@@ -1,10 +1,13 @@
-
 import pytest
+from unittest.mock import patch
+
+from langchain_core.documents import Document
 
 from rag_pipeline import (
     load_documents,
     split_documents,
-    search_documents
+    search_documents,
+    generate_answer
 )
 
 
@@ -35,8 +38,6 @@ def test_unsupported_file(tmp_path):
 
 
 def test_split_documents():
-    from langchain_core.documents import Document
-
     documents = [
         Document(page_content="Enterprise knowledge " * 100)
     ]
@@ -67,4 +68,47 @@ def test_empty_search_question():
 
     with pytest.raises(ValueError):
         search_documents(FakeVectorStore(), "   ")
-      
+
+
+def test_generate_answer():
+    documents = [
+        Document(
+            page_content=(
+                "Employee onboarding includes document "
+                "verification and account creation."
+            )
+        )
+    ]
+
+    fake_generator = [
+        {"generated_text": "Onboarding includes document verification."}
+    ]
+
+    with patch("rag_pipeline._generator", None):
+        with patch(
+            "rag_pipeline.pipeline",
+            return_value=lambda prompt, **kwargs: fake_generator
+        ):
+            answer = generate_answer(
+                "What is employee onboarding?",
+                documents
+            )
+
+    assert "document verification" in answer
+
+
+def test_generate_answer_empty_question():
+    with pytest.raises(ValueError):
+        generate_answer("   ", [])
+
+
+def test_generate_answer_without_documents():
+    answer = generate_answer(
+        "What is onboarding?",
+        []
+    )
+
+    assert answer == (
+        "I don't know based on the provided documents."
+    )
+    
