@@ -1,81 +1,43 @@
-
 @prefix ex: <http://example.org/enterprise#> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<http://example.org/enterprise>
-    a owl:Ontology ;
-    rdfs:label "Enterprise Knowledge Ontology" .
+ex:EmployeeShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Employee ;
+    sh:property [
+        sh:path ex:employeeName ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Every employee must have a name."
+    ] .
 
-# Classes
+ex:PaymentTransactionShape
+    a sh:NodeShape ;
+    sh:targetClass ex:PaymentTransaction ;
+    sh:property [
+        sh:path ex:transactionStatus ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Every payment transaction must have a status."
+    ] .
 
-ex:Employee a owl:Class ;
-    rdfs:label "Employee" .
+ex:SupportTicketShape
+    a sh:NodeShape ;
+    sh:targetClass ex:SupportTicket ;
+    sh:property [
+        sh:path ex:ticketStatus ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Every support ticket must have a status."
+    ] .
 
-ex:Onboarding a owl:Class ;
-    rdfs:label "Onboarding" .
-
-ex:PaymentTransaction a owl:Class ;
-    rdfs:label "Payment Transaction" .
-
-ex:SupportTicket a owl:Class ;
-    rdfs:label "Support Ticket" .
-
-ex:SecurityPolicy a owl:Class ;
-    rdfs:label "Security Policy" .
-
-ex:EnterpriseDocument a owl:Class ;
-    rdfs:label "Enterprise Document" .
-
-# Object Properties
-
-ex:hasOnboarding a owl:ObjectProperty ;
-    rdfs:domain ex:Employee ;
-    rdfs:range ex:Onboarding .
-
-ex:hasTransaction a owl:ObjectProperty ;
-    rdfs:domain ex:Employee ;
-    rdfs:range ex:PaymentTransaction .
-
-ex:hasTicket a owl:ObjectProperty ;
-    rdfs:domain ex:Employee ;
-    rdfs:range ex:SupportTicket .
-
-# Data Properties
-
-ex:employeeName a owl:DatatypeProperty ;
-    rdfs:domain ex:Employee ;
-    rdfs:range xsd:string .
-
-ex:transactionStatus a owl:DatatypeProperty ;
-    rdfs:domain ex:PaymentTransaction ;
-    rdfs:range xsd:string .
-
-ex:ticketStatus a owl:DatatypeProperty ;
-    rdfs:domain ex:SupportTicket ;
-    rdfs:range xsd:string .
-
-ex:documentAccess a owl:DatatypeProperty ;
-    rdfs:domain ex:EnterpriseDocument ;
-    rdfs:range xsd:string .
-
-# Individuals
-
-ex:employee001 a ex:Employee ;
-    ex:employeeName "Sample Employee" ;
-    ex:hasOnboarding ex:onboarding001 .
-
-ex:onboarding001 a ex:Onboarding .
-
-ex:transaction001 a ex:PaymentTransaction ;
-    ex:transactionStatus "Failed - Review Required" .
-
-ex:ticket001 a ex:SupportTicket ;
-    ex:ticketStatus "Open" .
-
-ex:securityPolicy001 a ex:SecurityPolicy .
-
-ex:document001 a ex:EnterpriseDocument ;
-    ex:documentAccess "Authorized Users Only" .
+ex:EnterpriseDocumentShape
+    a sh:NodeShape ;
+    sh:targetClass ex:EnterpriseDocument ;
+    sh:property [
+        sh:path ex:documentAccess ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Every enterprise document must define its access policy."
+    ] .
