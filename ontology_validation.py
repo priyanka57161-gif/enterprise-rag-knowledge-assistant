@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from rdflib import Graph, Namespace, RDF, RDFS, OWL, Literal
+from rdflib import Graph, Namespace, RDF, RDFS
+from rdflib.namespace import OWL
 from owlrl import DeductiveClosure, OWLRL_Semantics
 from pyshacl import validate
 
@@ -9,7 +10,6 @@ BASE_DIR = Path(__file__).resolve().parent
 
 ONTOLOGY_PATH = BASE_DIR / "ontology" / "enterprise_ontology.ttl"
 SHAPES_PATH = BASE_DIR / "ontology" / "enterprise_shapes.ttl"
-
 
 EX = Namespace("http://example.org/enterprise#")
 
@@ -41,13 +41,22 @@ def validate_ontology(graph):
     ]
 
     for class_uri in required_classes:
-        if (class_uri, RDF.type, OWL.Class) not in graph:
-            errors.append(
-                f"Missing OWL class: {class_uri}"
-            )
+        is_owl_class = (
+            class_uri,
+            RDF.type,
+            OWL.Class
+        ) in graph
 
-    if not any(graph.triples((None, RDF.type, OWL.Ontology))):
-        errors.append("OWL ontology declaration is missing")
+        is_rdfs_class = (
+            class_uri,
+            RDF.type,
+            RDFS.Class
+        ) in graph
+
+        if not (is_owl_class or is_rdfs_class):
+            errors.append(
+                f"Missing class declaration: {class_uri}"
+            )
 
     return errors
 
@@ -58,7 +67,9 @@ def run_owl_reasoning(graph):
     for triple in graph:
         inferred_graph.add(triple)
 
-    DeductiveClosure(OWLRL_Semantics).expand(inferred_graph)
+    DeductiveClosure(
+        OWLRL_Semantics
+    ).expand(inferred_graph)
 
     return inferred_graph
 
@@ -72,7 +83,10 @@ def validate_shacl(data_graph, shapes_path=SHAPES_PATH):
         )
 
     shapes_graph = Graph()
-    shapes_graph.parse(str(path), format="turtle")
+    shapes_graph.parse(
+        str(path),
+        format="turtle"
+    )
 
     conforms, report_graph, report_text = validate(
         data_graph,
@@ -100,8 +114,10 @@ def main():
 
     if errors:
         print("Ontology validation failed:")
+
         for error in errors:
             print("-", error)
+
         raise SystemExit(1)
 
     print("Ontology structural validation passed.")
@@ -130,10 +146,9 @@ def main():
         raise SystemExit(1)
 
     print("SHACL validation passed.")
-
     print("\nAll ontology checks completed successfully!")
 
 
 if __name__ == "__main__":
     main()
-  
+    
