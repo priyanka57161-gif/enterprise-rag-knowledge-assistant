@@ -1,43 +1,54 @@
 @prefix ex: <http://example.org/enterprise#> .
-@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-ex:EmployeeShape
-    a sh:NodeShape ;
-    sh:targetClass ex:Employee ;
-    sh:property [
-        sh:path ex:employeeName ;
-        sh:datatype xsd:string ;
-        sh:minCount 1 ;
-        sh:message "Every employee must have a name."
-    ] .
+ex:EnterpriseOntology a owl:Ontology .
 
-ex:PaymentTransactionShape
-    a sh:NodeShape ;
-    sh:targetClass ex:PaymentTransaction ;
-    sh:property [
-        sh:path ex:transactionStatus ;
-        sh:datatype xsd:string ;
-        sh:minCount 1 ;
-        sh:message "Every payment transaction must have a status."
-    ] .
+# Classes
+ex:Employee a owl:Class .
+ex:Onboarding a owl:Class .
+ex:PaymentTransaction a owl:Class .
+ex:SupportTicket a owl:Class .
+ex:SecurityPolicy a owl:Class .
+ex:EnterpriseDocument a owl:Class .
 
-ex:SupportTicketShape
-    a sh:NodeShape ;
-    sh:targetClass ex:SupportTicket ;
-    sh:property [
-        sh:path ex:ticketStatus ;
-        sh:datatype xsd:string ;
-        sh:minCount 1 ;
-        sh:message "Every support ticket must have a status."
-    ] .
+# Object properties
+ex:hasOnboarding a owl:ObjectProperty ;
+    rdfs:domain ex:Employee ;
+    rdfs:range ex:Onboarding .
 
-ex:EnterpriseDocumentShape
-    a sh:NodeShape ;
-    sh:targetClass ex:EnterpriseDocument ;
-    sh:property [
-        sh:path ex:documentAccess ;
-        sh:datatype xsd:string ;
-        sh:minCount 1 ;
-        sh:message "Every enterprise document must define its access policy."
-    ] .
+ex:hasTransaction a owl:ObjectProperty ;
+    rdfs:domain ex:Employee ;
+    rdfs:range ex:PaymentTransaction .
+
+ex:hasTicket a owl:ObjectProperty ;
+    rdfs:domain ex:Employee ;
+    rdfs:range ex:SupportTicket .
+
+# Data properties
+ex:employeeName a owl:DatatypeProperty .
+ex:transactionStatus a owl:DatatypeProperty .
+ex:ticketStatus a owl:DatatypeProperty .
+ex:documentAccess a owl:DatatypeProperty .
+
+# Sample individuals
+ex:employee001 a ex:Employee ;
+    ex:employeeName "John" ;
+    ex:hasOnboarding ex:onboarding001 ;
+    ex:hasTransaction ex:transaction001 ;
+    ex:hasTicket ex:ticket001 .
+
+ex:onboarding001 a ex:Onboarding .
+
+ex:transaction001 a ex:PaymentTransaction ;
+    ex:transactionStatus "Failed" .
+
+ex:ticket001 a ex:SupportTicket ;
+    ex:ticketStatus "Open" .
+
+ex:securityPolicy001 a ex:SecurityPolicy .
+
+ex:document001 a ex:EnterpriseDocument ;
+    ex:documentAccess "Restricted" .
