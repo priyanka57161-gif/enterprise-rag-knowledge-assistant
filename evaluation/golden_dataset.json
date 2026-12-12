@@ -1,0 +1,22 @@
+[
+  {
+    "question": "What does employee onboarding include?",
+    "expected_text": "document verification"
+  },
+  {
+    "question": "How should failed payment transactions be handled?",
+    "expected_text": "reviewed before retrying"
+  },
+  {
+    "question": "How are customer support requests tracked?",
+    "expected_text": "unique ticket ID"
+  },
+  {
+    "question": "How should confidential information be protected?",
+    "expected_text": "access controls"
+  },
+  {
+    "question": "How should enterprise documents be managed?",
+    "expected_text": "authorized users"
+  }
+]
