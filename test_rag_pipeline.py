@@ -1,3 +1,4 @@
+import json
 import pytest
 from unittest.mock import patch
 
@@ -8,6 +9,11 @@ from rag_pipeline import (
     split_documents,
     search_documents,
     generate_answer
+)
+
+from evaluate_rag import (
+    load_golden_dataset,
+    evaluate_retrieval
 )
 
 
@@ -111,4 +117,77 @@ def test_generate_answer_without_documents():
     assert answer == (
         "I don't know based on the provided documents."
     )
+
+
+def test_load_golden_dataset(tmp_path):
+    dataset_path = tmp_path / "golden_dataset.json"
+
+    sample_data = [
+        {
+            "question": "What does onboarding include?",
+            "expected_text": "document verification"
+        }
+    ]
+
+    dataset_path.write_text(
+        json.dumps(sample_data),
+        encoding="utf-8"
+    )
+
+    dataset = load_golden_dataset(str(dataset_path))
+
+    assert len(dataset) == 1
+    assert dataset[0]["expected_text"] == "document verification"
+
+
+def test_golden_dataset_file_not_found():
+    with pytest.raises(FileNotFoundError):
+        load_golden_dataset("missing_dataset.json")
+
+
+def test_evaluate_retrieval():
+    class FakeVectorStore:
+        def similarity_search(self, question, k):
+            return [
+                Document(
+                    page_content="Employee onboarding includes document verification."
+                )
+            ]
+
+    dataset = [
+        {
+            "question": "What does onboarding include?",
+            "expected_text": "document verification"
+        }
+    ]
+
+    results = evaluate_retrieval(
+        FakeVectorStore(),
+        dataset
+    )
+
+    assert len(results) == 1
+    assert results[0]["passed"] is True
+
+
+def test_evaluate_retrieval_failure():
+    class FakeVectorStore:
+        def similarity_search(self, question, k):
+            return [
+                Document(page_content="Payment processing information.")
+            ]
+
+    dataset = [
+        {
+            "question": "What does onboarding include?",
+            "expected_text": "document verification"
+        }
+    ]
+
+    results = evaluate_retrieval(
+        FakeVectorStore(),
+        dataset
+    )
+
+    assert results[0]["passed"] is False
     
