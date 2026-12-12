@@ -1,14 +1,14 @@
 
-name: RAG Pipeline Tests
+name: Python RAG Evaluation CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
   pull_request:
-    branches: [ main ]
+    branches: [ "main" ]
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -25,6 +25,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run tests
-        run: pytest -v
-        
+      - name: Run automated tests
+        run: |
+          pytest -v
+
+      - name: Run Golden Dataset Evaluation
+        run: |
+          python evaluate_rag.py
+          
