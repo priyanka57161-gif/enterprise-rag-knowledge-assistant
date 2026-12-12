@@ -8,3 +8,5 @@ pytest
 transformers
 torch
 rdflib
+owlrl
+pyshacl
