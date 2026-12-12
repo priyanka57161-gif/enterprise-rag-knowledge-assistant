@@ -1,0 +1,48 @@
+@prefix ex: <http://example.org/enterprise#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Employee validation
+ex:EmployeeShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Employee ;
+    sh:property [
+        sh:path ex:employeeName ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Every employee must have a name."
+    ] .
+
+# Payment transaction validation
+ex:PaymentTransactionShape
+    a sh:NodeShape ;
+    sh:targetClass ex:PaymentTransaction ;
+    sh:property [
+        sh:path ex:transactionStatus ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Every payment transaction must have a status."
+    ] .
+
+# Support ticket validation
+ex:SupportTicketShape
+    a sh:NodeShape ;
+    sh:targetClass ex:SupportTicket ;
+    sh:property [
+        sh:path ex:ticketStatus ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Every support ticket must have a status."
+    ] .
+
+# Enterprise document validation
+ex:EnterpriseDocumentShape
+    a sh:NodeShape ;
+    sh:targetClass ex:EnterpriseDocument ;
+    sh:property [
+        sh:path ex:documentAccess ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:message "Every enterprise document must define its access policy."
+    ] .
+
