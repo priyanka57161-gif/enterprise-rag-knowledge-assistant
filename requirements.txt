@@ -1,4 +1,3 @@
-
 langchain
 langchain-community
 langchain-text-splitters
@@ -6,3 +5,5 @@ sentence-transformers
 faiss-cpu
 pypdf
 pytest
+transformers
+torch
