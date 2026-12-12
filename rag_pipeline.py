@@ -1,9 +1,16 @@
 from pathlib import Path
 
-from langchain_community.document_loaders import PyPDFLoader, TextLoader
+from langchain_community.document_loaders import (
+    PyPDFLoader,
+    TextLoader
+)
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
+from transformers import pipeline
+
+
+_generator = None
 
 
 def load_documents(file_path: str):
@@ -47,4 +54,42 @@ def search_documents(vector_store, question: str, k: int = 3):
         raise ValueError("Question cannot be empty")
 
     return vector_store.similarity_search(question, k=k)
-  
+
+
+def generate_answer(question: str, documents):
+    global _generator
+
+    if not question.strip():
+        raise ValueError("Question cannot be empty")
+
+    if not documents:
+        return "I don't know based on the provided documents."
+
+    context = "\n".join(
+        document.page_content for document in documents
+    )
+
+    if _generator is None:
+        _generator = pipeline(
+            "text2text-generation",
+            model="google/flan-t5-small"
+        )
+
+    prompt = (
+        "Answer the question using only the context below. "
+        "Do not add information from outside the context. "
+        "If the answer is not available, say: "
+        "I don't know based on the provided documents.\n\n"
+        f"Context:\n{context}\n\n"
+        f"Question: {question}\n"
+        "Answer:"
+    )
+
+    result = _generator(
+        prompt,
+        max_new_tokens=120,
+        do_sample=False
+    )
+
+    return result[0]["generated_text"].strip()
+    
