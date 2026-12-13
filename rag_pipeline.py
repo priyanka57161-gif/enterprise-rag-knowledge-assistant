@@ -1,19 +1,17 @@
 from pathlib import Path
 
-from langchain_community.document_loaders import (
-    PyPDFLoader,
-    TextLoader
-)
+from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
-from transformers import pipeline
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+import torch
+
+_tokenizer = None
+_model = None
 
 
-_generator = None
-
-
-def load_documents(file_path: str):
+def load_documents(file_path):
     path = Path(file_path)
 
     if not path.exists():
@@ -34,7 +32,6 @@ def split_documents(documents):
         chunk_size=500,
         chunk_overlap=50
     )
-
     return splitter.split_documents(documents)
 
 
@@ -45,19 +42,18 @@ def create_vector_store(chunks):
     embeddings = HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )
-
     return FAISS.from_documents(chunks, embeddings)
 
 
-def search_documents(vector_store, question: str, k: int = 3):
+def search_documents(vector_store, question, k=3):
     if not question.strip():
         raise ValueError("Question cannot be empty")
 
     return vector_store.similarity_search(question, k=k)
 
 
-def generate_answer(question: str, documents):
-    global _generator
+def generate_answer(question, documents):
+    global _tokenizer, _model
 
     if not question.strip():
         raise ValueError("Question cannot be empty")
@@ -69,11 +65,10 @@ def generate_answer(question: str, documents):
         document.page_content for document in documents
     )
 
-    if _generator is None:
-        _generator = pipeline(
-            "text2text-generation",
-            model="google/flan-t5-small"
-        )
+    if _tokenizer is None or _model is None:
+        model_name = "google/flan-t5-small"
+        _tokenizer = AutoTokenizer.from_pretrained(model_name)
+        _model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
 
     prompt = (
         "Answer the question using only the context below. "
@@ -85,11 +80,22 @@ def generate_answer(question: str, documents):
         "Answer:"
     )
 
-    result = _generator(
+    inputs = _tokenizer(
         prompt,
-        max_new_tokens=120,
-        do_sample=False
+        return_tensors="pt",
+        truncation=True,
+        max_length=512
     )
 
-    return result[0]["generated_text"].strip()
-    
+    with torch.no_grad():
+        output = _model.generate(
+            **inputs,
+            max_new_tokens=120,
+            do_sample=False
+        )
+
+    return _tokenizer.decode(
+        output[0],
+        skip_special_tokens=True
+    ).strip()
+_generator = None
