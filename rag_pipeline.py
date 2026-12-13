@@ -4,11 +4,11 @@ from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
-import torch
 
 _tokenizer = None
 _model = None
+_generator = None
+pipeline = None
 
 
 def load_documents(file_path):
@@ -53,7 +53,7 @@ def search_documents(vector_store, question, k=3):
 
 
 def generate_answer(question, documents):
-    global _tokenizer, _model
+    global _generator, pipeline
 
     if not question.strip():
         raise ValueError("Question cannot be empty")
@@ -65,11 +65,6 @@ def generate_answer(question, documents):
         document.page_content for document in documents
     )
 
-    if _tokenizer is None or _model is None:
-        model_name = "google/flan-t5-small"
-        _tokenizer = AutoTokenizer.from_pretrained(model_name)
-        _model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
-
     prompt = (
         "Answer the question using only the context below. "
         "Do not add information from outside the context. "
@@ -80,22 +75,25 @@ def generate_answer(question, documents):
         "Answer:"
     )
 
-    inputs = _tokenizer(
+    if _generator is None:
+        if pipeline is None:
+            from transformers import pipeline as hf_pipeline
+            generator = hf_pipeline(
+                "text2text-generation",
+                model="google/flan-t5-small"
+            )
+        else:
+            generator = pipeline(
+                "text2text-generation",
+                model="google/flan-t5-small"
+            )
+
+        _generator = generator
+
+    result = _generator(
         prompt,
-        return_tensors="pt",
-        truncation=True,
-        max_length=512
+        max_new_tokens=120,
+        do_sample=False
     )
 
-    with torch.no_grad():
-        output = _model.generate(
-            **inputs,
-            max_new_tokens=120,
-            do_sample=False
-        )
-
-    return _tokenizer.decode(
-        output[0],
-        skip_special_tokens=True
-    ).strip()
-_generator = None
+    return result[0]["generated_text"].strip()
