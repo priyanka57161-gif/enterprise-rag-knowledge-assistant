@@ -1,0 +1,31 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/enterprise#EmployeeShape> a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:message "Every employee must have a name." ;
+            sh:minCount 1 ;
+            sh:path <http://example.org/enterprise#employeeName> ] ;
+    sh:targetClass <http://example.org/enterprise#Employee> .
+
+<http://example.org/enterprise#EnterpriseDocumentShape> a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:message "Every enterprise document must define its access policy." ;
+            sh:minCount 1 ;
+            sh:path <http://example.org/enterprise#documentAccess> ] ;
+    sh:targetClass <http://example.org/enterprise#EnterpriseDocument> .
+
+<http://example.org/enterprise#PaymentTransactionShape> a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:message "Every payment transaction must have a status." ;
+            sh:minCount 1 ;
+            sh:path <http://example.org/enterprise#transactionStatus> ] ;
+    sh:targetClass <http://example.org/enterprise#PaymentTransaction> .
+
+<http://example.org/enterprise#SupportTicketShape> a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:message "Every support ticket must have a status." ;
+            sh:minCount 1 ;
+            sh:path <http://example.org/enterprise#ticketStatus> ] ;
+    sh:targetClass <http://example.org/enterprise#SupportTicket> .
+
